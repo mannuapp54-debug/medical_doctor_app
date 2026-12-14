@@ -85,8 +85,13 @@ Database: medical_clinic
 Database status: 65 tables
 Applied migrations: 15
 Latest migration: 014-remove-admin-totp-secrets.sql
-Database status verified with npm run db:status on 2026-12-13
+Database status verified locally with npm run db:status on 2026-12-14
 Backend health endpoint: GET /api/health (HTTP 200 when API is running)
+Production backend readiness:
+- Railway deployment configuration files were added
+- Host is 0.0.0.0 and the backend uses process.env.PORT
+- Railway MySQL names and MYSQL_URL are supported
+- Public Railway endpoint and live dashboard database are not yet verified
 
 Local API base URL:
 http://localhost:3000/api
@@ -711,9 +716,14 @@ Backend .env variable groups:
 - MySQL username
 - MySQL password
 - MySQL database name
+- Optional Railway MySQL aliases: MYSQLHOST, MYSQLPORT, MYSQLUSER,
+  MYSQLPASSWORD, MYSQLDATABASE
+- Optional MYSQL_URL
+- Optional MYSQL_USE_SSL and MYSQL_SSL_CA
 - API port
 - API host
 - CORS origin
+- Public and private Railway upload directories
 - Initial admin email
 - Initial admin password
 - SMTP host
@@ -821,6 +831,8 @@ Root project files:
 - .env.example and backend/.env.example: safe environment templates
 - APP_COMPLETE_INFORMATION.txt: app, backend and database reference
 - PROJECT_FEATURES.txt: implementation status and roadmap
+- railway.json: root Railway build/start/healthcheck configuration
+- backend/railway.json: backend-root Railway build/start/healthcheck configuration
 
 assets/
 - App icon, splash artwork, tab icons and bundled images
@@ -863,10 +875,18 @@ npm --prefix backend test
 Database status:
 npm run db:status
 
-Latest recorded verification (2026-12-13):
+Latest recorded verification (2026-12-14):
+- Backend syntax check passed
 - Backend tests: 51 passed, 6 skipped, 0 failed
 - Database status: 65 tables and 15 applied migrations
-- Frontend Expo lint and TypeScript checks passed after the latest UI work
+- Frontend Expo lint passed
+- TypeScript noEmit check passed
+- Expo Doctor: 20/20 checks passed
+- Local API startup passed on 0.0.0.0:3000
+- Local /api/health passed with database readiness state
+- Local /api/doctors and /api/specialties passed
+- Public Railway health and live Railway database connectivity were not verifiable
+  without Railway dashboard credentials/domain details
 
 After backend schema updates:
 npm run db:setup
@@ -894,6 +914,8 @@ npm run db:status
 - Doctor data is restricted to assigned doctor profiles
 - Appointment availability is validated both in app and API
 - Uploaded doctor/specialty images are stored in backend/uploads
+- Railway production uploads can use UPLOADS_DIR=/data/uploads
+- Railway private medical files can use PRIVATE_UPLOADS_DIR=/data/private-uploads
 - Uploaded content should be backed up together with the MySQL database
 - Use HTTPS for public deployment
 
@@ -925,6 +947,57 @@ npm run db:status
   cleared Metro cache; npx expo install --check confirms compatible versions
 - If Expo Doctor cannot fetch the remote app-config schema because of a network
   or TLS error, retry it when the Expo API is reachable
+
+
+==============================================================================
+21. RAILWAY AND APK DEPLOYMENT STATUS
+==============================================================================
+
+Implemented safely:
+- Railway root and backend-root configuration files added
+- Backend listens on HOST=0.0.0.0 and process.env.PORT
+- Backend startup waits for MySQL connectivity
+- /api/health reports API/database readiness with no secrets
+- MySQL supports existing MYSQL_* variables, Railway MYSQL* variables and MYSQL_URL
+- Production database is restricted to medical_clinic
+- Production MySQL user must not be root
+- Upload and private-upload directories can be mounted to a Railway Volume
+- Frontend API calls use EXPO_PUBLIC_API_URL
+- Production frontend validation requires HTTPS
+- Frontend network requests use a 30-second timeout and clear error messages
+- Production EAS Android profile builds APK format
+
+Manual Railway dashboard actions still required:
+- Link or confirm the existing Railway MySQL service
+- Confirm the live database is medical_clinic and existing records are intact
+- Configure backend variables and CORS origin
+- Configure SMTP, reCAPTCHA, SMS, security and session secrets
+- Add Railway Volume mounts for uploads and private medical reports
+- Deploy the backend
+- Configure EXPO_PUBLIC_API_URL in EAS production environment
+
+Do not perform these actions in Railway production:
+- db:setup
+- db:seed
+- admin:create
+- database reset
+- table drop or truncate
+- migration file edits after application
+
+Safe migration sequence:
+1. Take a verified MySQL backup.
+2. Run db:status in the intended Railway database.
+3. Confirm migration names and checksums.
+4. Inspect SHOW CREATE TABLE for any new migration target.
+5. Run only db:migrate for new additive migrations.
+6. Run db:status again.
+7. Restart the backend and verify /api/health.
+
+APK rebuild command:
+npx eas-cli@latest build --platform android --profile production
+
+Existing APKs retain the API URL embedded at their original build time.
+A new APK is required after changing EXPO_PUBLIC_API_URL.
 
 
 ==============================================================================

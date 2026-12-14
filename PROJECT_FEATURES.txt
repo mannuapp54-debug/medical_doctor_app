@@ -54,7 +54,7 @@ Local database status after latest migration:
 - Tables: 65
 - Applied migration records: 15
 - Latest applied migration: 014-remove-admin-totp-secrets.sql
-- Status verified with npm run db:status on 2026-12-13
+- Status verified locally with npm run db:status on 2026-12-14
 - Existing patient booking behavior preserved
 - Full live table-name inventory: APP_COMPLETE_INFORMATION.txt
 
@@ -678,7 +678,7 @@ Do not claim tests pass unless they were executed in the current workspace.
 ========================================================================
 
 Backend:
-- 57 tests total: 51 passed, 6 skipped, 0 failed on 2026-12-13
+- 57 tests total: 51 passed, 6 skipped, 0 failed on 2026-12-14
 - Database status command completed successfully
 - Backend syntax check is available via `npm --prefix backend run check`
 
@@ -774,7 +774,7 @@ Never print or commit:
 - Laboratory workflow remains pending
 - Inventory/pharmacy workflow remains pending
 - Central audit/reporting UI remains pending
-- Public deployment/production infrastructure is pending
+- Public Railway deployment and live database verification remain pending
 - Production backup/restore procedures are not yet verified
 
 ========================================================================
@@ -812,6 +812,42 @@ Never print or commit:
    - EAS builds/deployment
    - Monitoring and backup/restore
    - Final end-to-end verification
+
+========================================================================
+24. RAILWAY AND EAS DEPLOYMENT STATUS
+========================================================================
+
+Implemented:
+- railway.json added for root repository deployment
+- backend/railway.json added for backend-root deployment
+- Backend start command uses npm --prefix backend start
+- Backend listens on 0.0.0.0 and process.env.PORT
+- Backend startup performs a MySQL connectivity check
+- /api/health verifies database readiness without secrets
+- db.js supports existing MYSQL_* names, Railway MYSQL* names and MYSQL_URL
+- Production database is restricted to medical_clinic
+- Private/public upload directories support Railway Volume paths
+- Frontend API calls use EXPO_PUBLIC_API_URL
+- Production API URLs require HTTPS
+- API requests have a 30-second timeout and network-error message
+- Production EAS Android profile builds APK format
+
+Manual Railway actions:
+- Confirm the existing MySQL service and medical_clinic database
+- Configure variables in Railway, never in Git
+- Configure CORS for exact production web origins
+- Add SMTP, reCAPTCHA, SMS, security and session variables
+- Add /data uploads and private-uploads Volume mounts
+- Deploy the backend and verify /api/health
+
+Manual EAS action:
+- Set EXPO_PUBLIC_API_URL in EAS to the HTTPS Railway /api URL
+- Build with:
+  npx eas-cli@latest build --platform android --profile production
+
+Do not run db:setup, db:seed or admin:create in Railway startup.
+Do not drop, truncate or reset existing production tables.
+Any new migration must be additive, backed up, status-checked and checksum-protected.
 
 ========================================================================
 24. HOW A NEW DEVELOPER SHOULD START
