@@ -1,0 +1,932 @@
+MANNU HEALTH CARE - MEDICAL DOCTOR APP
+Complete App and Backend Information
+Last verified: 2026-12-14
+
+==============================================================================
+1. PROJECT OVERVIEW
+==============================================================================
+
+Project Name: medical_doctor_app
+Version: 1.0.0
+Application Type: Expo / React Native cross-platform healthcare and clinic management app
+Platforms: Android, iOS and Web
+Clinic Name: Mannu Health Care
+Backend Type: Node.js + Express REST API
+Database Type: MySQL
+Frontend Routing: Expo Router
+Database Name: medical_clinic
+
+The app supports patient-facing doctor discovery and appointment booking, plus
+clinic role portals for administration, reception, queue management, doctors,
+billing and patient records.
+
+Current implementation summary:
+- Patient app: home banners, doctor/search discovery, specialties, booking,
+  appointment cancellation, family members, profile, allergies, medications,
+  medical history and OTP-based patient access
+- Doctor portal: dashboard, appointments, patients, schedules, leave requests,
+  follow-ups, consultations, vitals, diagnoses, prescriptions and prescription history
+- Reception: patient search/creation, walk-in booking, appointment queue and
+  public queue display
+- Admin: secure role login, doctor accounts, staff access, specialties,
+  appointments, banners and security controls
+- Billing: invoice creation, invoice items, manual payments, refunds and expenses
+- Security: role permissions, secure sessions, password history, rate limits,
+  audit logs, request IDs and email OTP verification
+
+
+==============================================================================
+2. TECHNOLOGY STACK
+==============================================================================
+
+Frontend:
+- Expo SDK 58
+- React 19.3.0
+- React Native 0.88.2
+- Expo Router
+- React Native Web
+- AsyncStorage
+- Expo SecureStore
+- Expo Image
+- Expo Image Picker
+- Expo Status Bar
+- Expo Splash Screen
+- React Native Reanimated and Worklets
+- TypeScript 6
+
+Backend:
+- Node.js
+- Express 5
+- MySQL2
+- Zod validation
+- bcryptjs password hashing
+- Nodemailer for SMTP email
+- Twilio-compatible SMS configuration
+- express-rate-limit
+- CORS
+- dotenv
+
+Database:
+- MySQL
+- 65 live base tables
+- 15 applied migration records
+- InnoDB
+- utf8mb4 Unicode
+
+
+==============================================================================
+3. LOCAL DEVELOPMENT STATUS
+==============================================================================
+
+Default Expo web URL: http://localhost:8081
+Actual web URL: use the address printed by Expo; it may select another port if 8081 is busy
+Backend API URL: http://localhost:3000
+Database: medical_clinic
+Database status: 65 tables
+Applied migrations: 15
+Latest migration: 014-remove-admin-totp-secrets.sql
+Database status verified with npm run db:status on 2026-12-13
+Backend health endpoint: GET /api/health (HTTP 200 when API is running)
+
+Local API base URL:
+http://localhost:3000/api
+
+Use the web URL printed in the Expo terminal. Expo can choose a different port
+when the default port is already in use.
+
+
+==============================================================================
+4. FRONTEND START / RUN COMMANDS
+==============================================================================
+
+Open the project folder:
+cd C:\Users\HP\Desktop\medical_doctor_app
+
+Install frontend dependencies:
+npm install
+
+Start Expo development server:
+npm run start
+
+Start Expo directly in web browser:
+npm run web
+
+Start Expo for Android:
+npm run android
+
+Start Expo for iOS:
+npm run ios
+
+Start web app on a specific port when needed:
+npm run web -- --port 8082
+
+In Expo terminal commands:
+- Press a for Android
+- Press i for iOS
+- Press w for Web
+- Press r to reload
+- Press q to quit
+
+For Android phone testing on the same Wi-Fi, set EXPO_PUBLIC_API_URL in the root
+.env to:
+EXPO_PUBLIC_API_URL=http://<YOUR-COMPUTER-LAN-IP>:3000/api
+
+For the app and API running on the same computer:
+EXPO_PUBLIC_API_URL=http://127.0.0.1:3000/api
+
+
+==============================================================================
+5. BACKEND START / SETUP COMMANDS
+==============================================================================
+
+Open the project folder:
+cd C:\Users\HP\Desktop\medical_doctor_app
+
+Install backend dependencies:
+npm install --prefix backend
+
+Create database and tables:
+npm run db:setup
+
+Apply additive migrations:
+npm run db:migrate
+
+Seed clinic roles and starter settings:
+npm run db:seed
+
+Check database status:
+npm run db:status
+
+Create or reset the admin account:
+npm run admin:create
+
+Start the backend API:
+npm --prefix backend run start
+
+Backend-only package checks:
+npm --prefix backend run check
+
+Run backend tests:
+npm --prefix backend test
+
+Root package alternative for database commands:
+npm run db:setup
+npm run db:migrate
+npm run db:seed
+npm run db:status
+npm run admin:create
+
+
+==============================================================================
+6. QUICK START (FRONTEND + BACKEND)
+==============================================================================
+
+Terminal 1 - Backend:
+cd C:\Users\HP\Desktop\medical_doctor_app
+npm install --prefix backend
+if (-not (Test-Path backend\.env)) { Copy-Item backend\.env.example backend\.env }
+# Edit backend\.env with local MySQL settings and a strong admin password.
+npm run db:setup
+# First-time setup only: npm run admin:create
+npm --prefix backend run start
+
+Terminal 2 - Frontend:
+cd C:\Users\HP\Desktop\medical_doctor_app
+npm install
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+# Set EXPO_PUBLIC_API_URL in .env to the backend address.
+npm run web
+
+Terminal 3 - Optional database check:
+cd C:\Users\HP\Desktop\medical_doctor_app
+npm run db:status
+
+
+==============================================================================
+7. MAIN PATIENT-FACING SCREENS
+==============================================================================
+
+- Home: clinic home, image banner carousel, search entry, specialty shortcuts and doctor cards
+- Explore / doctors: doctor search, specialty filtering and rating/fee/name sorting
+- Doctor details: qualifications, experience, rating, fee and availability
+- Appointment booking: date, time, patient details and booking reason
+- Booking confirmation: confirmation details
+- Appointments: guest appointment list and cancellation
+- Profile: patient account links and portal access
+- Signup: patient account registration
+- Specialties: searchable specialty catalogue, doctor counts and specialty-specific doctor lists
+- Queue display: public clinic queue status
+
+Patient-facing doctor search supports:
+- Doctor name
+- Specialty
+- Qualification
+
+Home banner behavior:
+- Active banners are loaded from the API
+- Images scale to full width with contain fitting and image-based height
+- Banner text and button labels are optional; an image is required
+- Image-only banners do not display empty text overlays
+- The Home carousel has no dark image tint overlay
+
+Specialty catalogue behavior:
+- Uses the specialty image URL when one is configured
+- Shows an icon fallback when no specialty image is configured
+- Doctor counts reflect the loaded doctor catalogue
+- Search filters specialty name, doctor category and short description
+
+Admin doctor list:
+- Filters by doctor name and specialty
+- 20 records per page
+- Active and archived doctors can be viewed separately
+
+Booking rules:
+- India Standard Time is used
+- Booking must be at least three hours ahead
+- Past slots are disabled
+- Slots inside the three-hour lead-time window are disabled
+- API independently validates availability
+- Guest sessions are used for appointment lookup and cancellation
+- Guest tokens are random and only token hashes are stored
+
+Doctor catalogue import:
+- Command: npm --prefix backend run import-doctors -- "C:\path\to\doctors.json"
+- Input is a JSON array containing doctor id, name, specialty, qualification,
+  experience, rating, reviews, fee and location
+- Optional fields include nextAvailable, avatar and imageUrl
+- Import only verified clinic information; a new database starts without doctor records
+
+
+==============================================================================
+8. ADMIN FEATURES
+==============================================================================
+
+Admin login:
+/admin/login
+
+Admin modules:
+- Dashboard
+- Clinic staff access (receptionist, nurse, lab staff, pharmacist, accountant)
+- Doctor account access
+- Doctors
+- Specialties
+- Home banners
+- Appointments report
+- User and role administration
+
+Doctor management:
+- Add doctors
+- Edit doctor details
+- View doctor lists
+- Filter and paginate the doctor list
+- Archive doctors
+- Restore archived doctors
+- Select and crop doctor photos
+- Archived doctors retain appointment history
+
+Specialty management:
+- Add specialties
+- Rename specialties
+- Upload specialty images
+- Archive specialties
+- Restore specialties
+- Renaming updates matching doctor records
+- Archiving retains doctors and appointment history
+- Patient catalogue can search specialties and shows live doctor counts
+
+Home banner management:
+- Add banners
+- Edit headings, messages and button labels (all optional)
+- Upload or set a banner image (required)
+- Show image-only banners without blank text controls
+- Display full-width images using contain fitting and image-driven height
+- Archive banners
+- Restore banners
+- Permanently delete a banner with confirmation
+- Sort active banners
+
+Appointment report:
+- Date-wise totals
+- Confirmed, cancelled and visited counts
+- Paginated booking details
+- Patient name and phone
+- Reason and appointment date/time
+- Booking creation time
+- 30-second automatic refresh
+- Manual refresh
+- Mark confirmed appointments as visited
+- Visited appointments cannot be cancelled
+
+Admin password recovery:
+- Six-digit OTP
+- Ten-minute expiry
+- Five verification attempts
+- OTP invalidated after use
+- Password reset revokes existing sessions
+
+Admin security:
+- reCAPTCHA v2 is supported on the admin login
+- The public site key is configured in the Expo environment
+- The reCAPTCHA secret and allowed hostnames are backend-only settings
+- Admin email two-factor challenges, session controls and recovery codes are available
+- Login rate limits, password history and security audit events are implemented
+
+Clinic staff accounts:
+- Admins create and edit staff logins from Admin → Clinic staff
+- Staff accounts can be archived and restored; archive preserves clinic history and revokes sessions
+- Admins can choose an initial password that meets the clinic password policy
+- Initial passwords are shown once after account creation or password update
+- Password updates revoke existing sessions
+- Staff must change the temporary password before clinic actions are available
+- Staff sign in with username or email at /admin/login
+
+
+==============================================================================
+9. CLINIC PORTAL AND ROLE SYSTEM
+==============================================================================
+
+Role login API:
+POST /api/v1/auth/login
+GET /api/v1/auth/me
+POST /api/v1/auth/logout
+POST /api/v1/auth/password
+
+Default roles:
+- super_admin
+- admin
+- doctor
+- receptionist
+- nurse
+- lab_staff
+- pharmacist
+- accountant
+- patient
+
+Permission groups include:
+- roles
+- permissions
+- users
+- patients
+- appointments
+- schedules
+- leaves
+- consultations
+- prescriptions
+- billing
+- payments
+- refunds
+- expenses
+- queue
+- audit
+
+Portals:
+- /portal for clinic role portal
+- /reception for reception operations
+- /queue-display for public queue display
+- /billing for billing operations
+- /doctor/login and /doctor/* for doctor portal
+- /admin/* for administration
+
+Reception features:
+- Appointment creation
+- Doctor search
+- Patient search
+- Check-in
+- Walk-in appointment creation
+- Queue transitions
+- Queue dashboard
+
+Walk-in rules:
+- Restricted to receptionist role
+- Requires audit reason
+- Schedule, approved leave, past time, capacity and duplicate checks still apply
+- Queue tokens are allocated transactionally per clinic date
+
+
+==============================================================================
+10. QUEUE FEATURES
+==============================================================================
+
+- Queue summary
+- Queue display
+- Queue list
+- Waiting status
+- Called status
+- With doctor status
+- Completed status
+- Cancelled status
+- No-show status
+- Reception notes
+- Check-in timestamps
+- Walk-in marker
+- Permission-gated queue viewing
+
+Queue display returns only:
+- Token
+- Doctor
+- Time
+- Status
+
+
+==============================================================================
+11. DOCTOR PORTAL FEATURES
+==============================================================================
+
+Doctor routes:
+- /doctor/login
+- /doctor/index
+- /doctor/[section]
+- /doctor/appointment/[id]
+- /doctor/patient/[id]
+- /doctor/consultation/[appointmentId]
+- /doctor/prescriptions/[consultationId]
+
+Doctor portal capabilities:
+- Secure doctor login
+- Password change at first login
+- Eight-hour doctor sessions
+- Dashboard
+- Mobile dashboard with Home, Appointments, Patients, Reports and Profile navigation
+- Paginated appointment list with direct mark-visited action
+- Paginated patient directory scoped to the logged-in doctor
+- Patient visit and appointment status-change history with actor and timestamp
+- Medication and medical-history change timelines
+- Read-only patient allergies, medications, clinical notes, prescriptions and reports
+- Appointment status updates
+- Assigned patient records
+- Weekly schedules
+- Break configuration
+- Approved leaves
+- Consultations
+- Vitals
+- BMI calculation
+- Prescription creation
+- Prescription amendment versions
+- Prescription PDF preview for web
+- Follow-ups
+- Medical report downloads through authenticated API
+
+Only data assigned to the authenticated doctor is returned.
+
+Consultation rules:
+- Finalization is supported
+- Amendments require a reason
+- Amendments create immutable before/after history
+- Prescription amendments create numbered versions
+- Prior prescription snapshots are preserved
+- Follow-up reminders are queued as pending in-app notifications
+
+
+==============================================================================
+12. PATIENT RECORD FEATURES
+==============================================================================
+
+Versioned API supports:
+- Patient profile
+- Family members
+- Allergies
+- Active medications
+- Medication history
+- Medical history
+- Patient appointments
+- OTP registration/login
+
+Patient profile and clinical history endpoints require a valid session.
+Ownership or staff permissions are enforced.
+Family and clinical records are deactivated or versioned instead of physically removed
+where applicable.
+
+Patient OTP:
+- Six-digit code
+- Ten-minute expiry
+- SHA-256 hash storage
+- Maximum five verification attempts
+- One-time use
+- One minute per phone request limit
+- Three requests per phone/purpose per fifteen minutes
+- IP-based rate limiting
+- Production SMS mode refuses test OTP mode
+
+
+==============================================================================
+13. BILLING FEATURES
+==============================================================================
+
+- Billing patient search
+- Invoice list
+- Invoice detail
+- Invoice creation
+- Invoice issue
+- Invoice cancellation
+- Itemized line totals
+- Explicit INR discount
+- Explicit INR tax
+- Payments
+- Appointment-linked invoices and cash receipts
+- Refunds
+- Expenses
+- Payment provider receipts/references
+- Invoice and payment auditing
+
+Supported manual payment methods:
+- Cash
+- Card
+- UPI
+- Bank transfer
+- Cheque
+- Other
+
+Billing rules:
+- Invoiced items cannot be edited after issue
+- Cancellation is blocked after a payment is recorded
+- Draft or issued unpaid invoices can be cancelled
+- Refunds start as pending
+- Authorized staff must mark refunds complete or failed
+- Duplicate payment references are rejected
+- No payment gateway is configured
+
+
+==============================================================================
+14. DATABASE SCHEMA OVERVIEW
+==============================================================================
+
+Core legacy tables include:
+- guest_sessions
+- admins
+- admin_sessions
+- admin_password_resets
+- doctors
+- specialties
+- home_banners
+- appointments
+- appointment_slots
+
+Versioned/migrated systems include:
+- Roles and permissions
+- Users and role mappings
+- Patients and family members
+- Allergies
+- Medications and medication history
+- Medical history
+- Sessions
+- OTP records
+- Doctor accounts and mappings
+- Doctor schedules
+- Doctor leaves
+- Consultations
+- Prescriptions and prescription versions
+- Follow-ups
+- Queue metadata
+- Walk-in audit records
+- Billing invoices
+- Invoice items
+- Payments
+- Refunds
+- Expenses
+- Audit logs
+- Notifications
+
+Live table inventory verified on 2026-12-13 (65 base tables):
+50_sample_doctors_mannu_health_care, admin_auth_challenges, admin_password_resets,
+admin_recovery_codes, admin_security_accounts, admin_sessions, admins, allergies,
+appointment_queue, appointment_queue_daily_counters, appointment_slots,
+appointment_status_history, appointments, audit_logs, audit_logs_archive,
+auth_rate_limit_windows, clinic_settings, consultation_amendments, consultations,
+diagnoses, doctor_leaves, doctor_schedules, doctor_user_accounts, doctors, expenses,
+family_members, follow_ups, guest_sessions, home_banners, inventory_items,
+inventory_transactions, invoice_items, invoices, lab_order_items, lab_orders,
+lab_reports, lab_tests, medical_records, migration_versions,
+notification_preferences, notifications, otp_ip_rate_limits, otp_request_limits,
+otp_verifications, password_history, patient_access_grants, patient_medical_history,
+patient_medical_history_history, patient_medication_history, patient_medications,
+patients, payments, permissions, prescription_amendments, prescription_items,
+prescriptions, refunds, reviews, role_permissions, roles, specialties, staff,
+user_roles, user_sessions, users
+
+Migration files:
+- 001-clinic-foundation.sql
+- 002-patient-management.sql
+- 003-patient-otp-and-medication-history.sql
+- 004-doctor-portal.sql
+- 005-reception-queue.sql
+- 006-walk-in-audit-reason.sql
+- 007-patient-medical-history-audit.sql
+- 008-appointment-linked-invoice-index.sql
+- 009-security-audit-request-id.sql
+- 010-admin-two-factor-and-session-metadata.sql
+- 011-shared-auth-rate-limits.sql
+- 012-password-history-and-audit-archive.sql
+- 013-admin-email-otp.sql
+- 013-admin-email-two-factor-codes.sql
+- 014-remove-admin-totp-secrets.sql
+
+The database reports 15 applied migrations. The two applied migration files
+with the 013 prefix are distinct named migrations and both are recorded.
+
+Database setup is repeatable:
+- Missing migrations are applied
+- Default roles and starter settings are seeded
+- Existing records are not dropped or truncated
+- Migration checksums protect applied migrations
+- Schema changes should use a new numbered migration
+
+
+==============================================================================
+15. API OVERVIEW
+==============================================================================
+
+Public API base:
+/api
+
+Public/legacy endpoints include:
+- GET /api/health
+- POST /api/sessions/guest
+- GET /api/doctors
+- GET /api/doctors/:id
+- GET /api/doctors/:id/availability
+- GET /api/specialties
+- GET /api/home-banners
+- POST /api/appointments
+- GET /api/appointments
+- POST /api/appointments/:id/cancel
+- POST /api/admin/login
+- POST /api/admin/logout
+- /api/admin/doctors
+- /api/admin/specialties
+- /api/admin/home-banners
+- DELETE /api/admin/home-banners/:id (permanent delete; admin session required)
+- /api/admin/appointments
+- /api/admin/doctor-photos
+- GET /api/admin/security/dashboard and /api/admin/security/sessions
+
+Versioned API base:
+/api/v1
+
+Main versioned endpoint groups:
+- /api/v1/auth
+- /api/v1/roles
+- /api/v1/permissions
+- /api/v1/users
+- /api/v1/staff-users
+- /api/v1/patients
+- /api/v1/appointments
+- /api/v1/appointment-doctors
+- /api/v1/queue
+- /api/v1/billing
+- /api/v1/invoices
+- /api/v1/payments
+- /api/v1/refunds
+- /api/v1/expenses
+- /api/v1/billing/patients/:id/appointments
+- /api/v1/audit
+- /api/v1/patients (profile, family, allergies, medications and medical history)
+- POST /api/v1/auth/patient/otp/request and /verify
+
+Doctor API base:
+/api/v1/doctor
+
+Main doctor endpoint groups:
+- /api/v1/doctor/auth
+- /api/v1/doctor/accounts
+- /api/v1/doctor/dashboard
+- /api/v1/doctor/appointments
+- /api/v1/doctor/patients
+- /api/v1/doctor/schedules
+- /api/v1/doctor/leaves
+- /api/v1/doctor/leave-requests
+- /api/v1/doctor/consultations
+- /api/v1/doctor/prescriptions
+- /api/v1/doctor/follow-ups
+
+
+==============================================================================
+16. ENVIRONMENT CONFIGURATION
+==============================================================================
+
+No passwords or secret values are stored in this document.
+
+Backend .env variable groups:
+- MySQL host
+- MySQL port
+- MySQL username
+- MySQL password
+- MySQL database name
+- API port
+- API host
+- CORS origin
+- Initial admin email
+- Initial admin password
+- SMTP host
+- SMTP port
+- SMTP secure mode
+- SMTP username
+- SMTP password
+- SMTP sender address
+
+Root .env:
+- EXPO_PUBLIC_API_URL (for example, http://127.0.0.1:3000/api on the same computer)
+- EXPO_PUBLIC_RECAPTCHA_SITE_KEY (public reCAPTCHA v2 site key for admin login)
+
+Backend reCAPTCHA configuration:
+- RECAPTCHA_SECRET_KEY (server-only secret)
+- RECAPTCHA_ALLOWED_HOSTNAMES (allowed hostnames for verification)
+
+Additional SMS configuration may be used for production OTP delivery:
+- SMS_MODE
+- Twilio account SID
+- Twilio auth token
+- Twilio sender number or messaging service SID
+- SMS test OTP for local test mode
+
+Security notes:
+- Never commit backend/.env
+- Never copy secret values into this document or public frontend code
+- Never put MySQL credentials in Expo public code
+- The reCAPTCHA secret key belongs only in backend/.env
+- Never put Twilio or SMTP credentials in Expo public code
+- Keep uploads backed up together with MySQL
+- Use HTTPS before exposing the API outside a trusted local network
+
+
+==============================================================================
+17. FILE/FOLDER STRUCTURE
+==============================================================================
+
+src/app/
+- Expo Router screens and layouts
+
+src/app/(tabs)/
+- Home
+- Find a Doctor / Explore
+- Appointments
+- Profile
+
+src/app/admin/
+- Admin login
+- Admin dashboard
+- Doctor list and doctor account access
+- Clinic staff access
+- Appointment reports
+- Home banners
+- Specialty management
+- Security settings and admin 2FA
+
+src/app/doctor/
+- Doctor login
+- Doctor dashboard
+- Appointments
+- Patients
+- Consultations
+- Prescriptions
+
+Other clinic screens:
+- src/app/portal.tsx: clinic role portal and first-login password change
+- src/app/reception.tsx: reception and queue workflows
+- src/app/queue-display.tsx: public queue display
+- src/app/billing.tsx: invoices, payments, refunds and expenses
+
+src/components/
+- Doctor avatar, reCAPTCHA, tab navigation, doctor portal UI and reusable UI
+
+src/data/
+- Frontend catalog/type fallback data
+
+src/services/
+- API client, authentication and network functions
+
+src/store/
+- Catalog and appointment providers
+
+src/hooks/, src/utils/, src/constants/
+- Theme/color hooks, appointment/image utilities and shared theme values
+
+backend/
+- index.js: Express server and legacy/public/admin API routes
+- routes/v1.js: versioned clinic staff, patient, queue and billing API
+- doctor-portal-routes.js: doctor-specific API
+- *-domain.js: isolated validation and business rules
+- *.test.js: Node test runner unit and integration tests
+- db.js: MySQL pool and server-only configuration
+- scripts/: setup, migration, seed, status, admin and import utilities
+- uploads/: public clinic and profile images
+- private-uploads/: protected medical files
+
+backend/migrations/
+- Numbered SQL migration files
+
+Root project files:
+- package.json / package-lock.json: Expo scripts and dependencies
+- app.json: Expo application configuration
+- tsconfig.json / eslint.config.js: TypeScript and lint configuration
+- .env.example and backend/.env.example: safe environment templates
+- APP_COMPLETE_INFORMATION.txt: app, backend and database reference
+- PROJECT_FEATURES.txt: implementation status and roadmap
+
+assets/
+- App icon, splash artwork, tab icons and bundled images
+
+scripts/
+- reset-project.js: starter-project reset utility
+
+Generated/local folders such as node_modules/, .expo/ and dist/ are not
+application source and are intentionally excluded from this source map.
+
+
+==============================================================================
+18. IMPORTANT MAINTENANCE COMMANDS
+==============================================================================
+
+Frontend lint:
+npm run lint
+
+Frontend typecheck:
+npx tsc --noEmit
+
+Start Expo web with a cleared Metro cache:
+npx expo start --web --clear
+
+Check Expo dependency compatibility:
+npx expo install --check
+
+Fix Expo dependency compatibility:
+npx expo install --fix
+
+Check Expo project diagnostics:
+npx expo-doctor
+
+Backend syntax check:
+npm --prefix backend run check
+
+Backend test suite:
+npm --prefix backend test
+
+Database status:
+npm run db:status
+
+Latest recorded verification (2026-12-13):
+- Backend tests: 51 passed, 6 skipped, 0 failed
+- Database status: 65 tables and 15 applied migrations
+- Frontend Expo lint and TypeScript checks passed after the latest UI work
+
+After backend schema updates:
+npm run db:setup
+npm --prefix backend run start
+
+After updating Doctor Portal schema:
+npm run db:migrate
+npm run db:status
+
+
+==============================================================================
+19. SECURITY AND BACKUP NOTES
+==============================================================================
+
+- Passwords are bcrypt hashed
+- Admin sessions expire after one hour
+- Doctor sessions expire after eight hours
+- Guest session tokens are SHA-256 hashed
+- OTP codes are SHA-256 hashed
+- OTP delivery and API credentials remain backend-only
+- Admin and doctor passwords follow password-policy rules
+- reCAPTCHA v2 is verified server-side and fails closed if verification/configuration fails
+- Login rate limits, password history and admin security events are implemented
+- Patient profile and clinical history require authorization
+- Doctor data is restricted to assigned doctor profiles
+- Appointment availability is validated both in app and API
+- Uploaded doctor/specialty images are stored in backend/uploads
+- Uploaded content should be backed up together with the MySQL database
+- Use HTTPS for public deployment
+
+
+==============================================================================
+20. KNOWN OPERATIONAL NOTES
+==============================================================================
+
+- The app is designed mobile-first
+- Expo web works through Expo Router
+- The backend must remain running while using API-dependent screens
+- Phone testing requires a LAN-reachable API URL
+- 127.0.0.1 should only be used on the same computer
+- The SMS test mode is local/testing only and is blocked in production
+- Automated follow-up reminder delivery is not implemented
+- Laboratory and inventory/pharmacy tables exist, but their complete staff workflows are not implemented
+- The web doctor portal exposes prescription PDF preview
+- The app report download button is currently web-only
+- No payment gateway has been configured
+- Billing uses manual clinic payment records; it does not confirm external gateway payments
+- Cash payments require a receipt/reference and are stored in invoice payment history
+- Specialty images are displayed when uploaded; categories without an image use an icon fallback
+- Admin and API credentials must be created locally
+- Never paste real environment values, passwords, OTPs, API tokens or private patient data into this document
+- Credentials previously exposed in chat should be rotated before production use
+- React Native is pinned to Expo SDK-compatible version 0.88.2
+- The Admin web bundle error ("Requiring unknown module") was resolved on
+  2026-12-11 by aligning React Native to 0.88.2 and restarting Expo with a
+  cleared Metro cache; npx expo install --check confirms compatible versions
+- If Expo Doctor cannot fetch the remote app-config schema because of a network
+  or TLS error, retry it when the Expo API is reachable
+
+
+==============================================================================
+END OF APP INFORMATION
+==============================================================================

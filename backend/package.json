@@ -1,0 +1,34 @@
+{
+  "name": "medical-doctor-app-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "db:setup": "node scripts/setup-db.js",
+    "db:migrate": "node scripts/migrate-db.js",
+    "db:seed": "node scripts/seed-db.js",
+    "db:status": "node scripts/db-status.js",
+    "audit:retain": "node scripts/maintain-audit-logs.js",
+    "admin:create": "node scripts/create-admin.js",
+    "import-doctors": "node scripts/import-doctors.js",
+    "start": "node index.js",
+    "check": "node --check index.js && node --check routes/v1.js && node --check recaptcha.js && node --check admin-security.js && node --check admin-security-crypto.js && node --check mysql-rate-limit-store.js && node --check password-history.js && node --check password-security.js && node --check audit-retention.js && node --check security-notifications.js && node --check doctor-portal-routes.js && node --check doctor-portal-domain.js && node --check queue-domain.js && node --check billing-domain.js && node --check patient-otp.js && node --check patient-access.js && node --check appointment-availability.js && node --check appointment-status.js && node --check db.js && node --check password-policy.js && node --check scripts/setup-db.js && node --check scripts/create-admin.js && node --check scripts/import-doctors.js && node --check scripts/migrate-db.js && node --check scripts/seed-db.js && node --check scripts/maintain-audit-logs.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^9.0.0",
+    "mysql2": "^3.14.4",
+    "nodemailer": "^10.6.6",
+    "zod": "^4.6.7"
+  },
+  "description": "The mobile app talks to this API; MySQL credentials stay on the backend and must\r never be placed in the Expo app.",
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

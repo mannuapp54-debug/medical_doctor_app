@@ -1,0 +1,845 @@
+MEDICAL DOCTOR APP / CLINIC MANAGEMENT SYSTEM
+COMPLETE PROJECT ROADMAP, CURRENT STATUS AND FUTURE IMPLEMENTATION GUIDE
+
+Last verified: 14 December 2026
+Project location: medical_doctor_app
+Database: MySQL - medical_clinic
+
+========================================================================
+1. PROJECT KA SIMPLE OVERVIEW
+========================================================================
+
+Yeh ek modern mobile-first clinic management application hai.
+Isme patient app, doctor portal, reception/queue, Admin/Super Admin
+features aur partial billing workflows hain. Laboratory aur inventory/
+pharmacy ke database tables maujood hain, lekin unke complete staff
+workflows abhi implement nahi hain.
+
+Main technology:
+
+- Frontend: Expo SDK 58, React Native 0.88.2, React 19.3 and TypeScript 6
+- Routing: Expo Router
+- Backend: Node.js and Express 5
+- Database: MySQL
+- Authentication: Secure API sessions, password hashing and OTP
+- Existing RBAC: roles aur permissions
+- Supported platforms: Android, iOS and Web
+
+Important rule:
+Humara goal existing working features aur existing patient records ko
+delete ya silently overwrite nahi karna hai. Har change additive, audited
+aur backward compatible hona chahiye.
+
+========================================================================
+2. CURRENT PROJECT STATUS
+========================================================================
+
+Status legend:
+- DONE = Implemented aur validation ke through verified
+- IN PROGRESS = Development started; remaining work baaki hai
+- NOT STARTED = Abhi implementation pending hai
+
+Patient-facing app (home, search, specialties, booking): DONE
+Phase 2 Doctor Portal:                    DONE
+Phase 3 Clinical workflow gaps:           DONE
+Phase 4 Reception and Queue:              DONE
+Phase 5 Billing and Payments:             PARTIAL
+Phase 6 Laboratory workflows:             NOT IMPLEMENTED
+Phase 7 Inventory and Pharmacy workflows: NOT IMPLEMENTED
+Phase 8 Admin and Super Admin:            PARTIAL
+Phase 9 Security, integrations and deployment: PARTIAL
+
+Local database status after latest migration:
+- Database: medical_clinic
+- Tables: 65
+- Applied migration records: 15
+- Latest applied migration: 014-remove-admin-totp-secrets.sql
+- Status verified with npm run db:status on 2026-12-13
+- Existing patient booking behavior preserved
+- Full live table-name inventory: APP_COMPLETE_INFORMATION.txt
+
+========================================================================
+3. MAIN USER TYPES
+========================================================================
+
+1. Patient
+   - Doctor search aur appointment booking
+   - Appointment history and OTP login
+   - Family/member and profile management
+   - Profile and clinical record access where implemented
+
+2. Doctor
+   - Secure login and password management
+   - Dashboard aur today's appointments
+   - Consultation, vitals, diagnosis and treatment
+   - Prescription creation/amendment
+   - Weekly schedule, leave and follow-up management
+
+3. Receptionist
+   - Patient search/registration
+   - Appointment booking and walk-in exception
+   - Patient check-in
+   - Queue token and queue status management
+
+4. Nurse
+   - RBAC role is available; clinic permissions determine permitted records
+
+5. Lab Staff
+   - RBAC role is available; complete lab workflow is pending
+
+6. Pharmacist
+   - RBAC role is available; inventory and dispensing workflows are pending
+
+7. Accountant
+   - Invoices
+   - Manual payments
+   - Refunds
+   - Expenses
+   - Financial reports
+
+8. Admin
+   - Clinic-wide operational management
+   - Doctors, users, roles and settings
+   - Approvals and reporting
+
+9. Super Admin
+   - Highest-level clinic/system control
+   - RBAC and sensitive administrative actions
+
+========================================================================
+4. FOLDER / ARCHITECTURE GUIDE
+========================================================================
+
+Frontend:
+- src/app/                 Expo Router screens
+- src/app/(tabs)/          Patient-facing tab navigation
+- src/app/doctor/          Doctor Portal screens
+- src/app/admin/           Admin screens
+- src/app/reception.tsx    Reception and queue screen
+- src/app/queue-display.tsx Public token display screen
+- src/app/billing.tsx      Invoices, payments, refunds and expenses
+- src/app/portal.tsx       Shared clinic staff portal
+- src/components/          Shared UI components
+- src/services/api.ts      Frontend API helpers and types
+- src/store/               Existing app shared state
+- src/data/                Static/front-end catalogue data
+
+Backend:
+- backend/index.js         Express server setup
+- backend/routes/v1.js     Versioned role-based API routes
+- backend/doctor-portal-routes.js Doctor-specific APIs
+- backend/migrations/      Additive versioned SQL migrations
+- backend/scripts/         Database setup, seed and utility scripts
+- backend/uploads/         Public uploads such as clinic images
+- backend/private-uploads/ Protected medical and sensitive reports
+- backend/*-domain.js      Unit-testable business rules
+- backend/*.test.js        Node test runner test suites
+
+Database:
+- MySQL database named medical_clinic
+- Existing records must never be recreated or truncated
+- Existing migrations are checksum protected
+- New schema changes require a new numbered SQL migration
+
+========================================================================
+5. ROLE AND PERMISSION SYSTEM
+========================================================================
+
+Default roles:
+- super_admin
+- admin
+- doctor
+- receptionist
+- nurse
+- lab_staff
+- pharmacist
+- accountant
+- patient
+
+Important permission examples:
+- users.create / users.edit / users.reset_password
+- patients.view / patients.create / patients.edit
+- appointments.view / appointments.create / appointments.edit
+- appointments.check_in / appointments.cancel
+- schedules.view / schedules.manage
+- leaves.view / leaves.manage
+- consultations.view / consultations.create / consultations.edit
+- consultations.complete
+- prescriptions.view / prescriptions.create / prescriptions.amend
+- lab.view / lab.create / lab.process / lab.finalize
+- queue.view
+- billing.view / billing.create
+- payments.record
+- refunds.create
+- expenses.manage
+- audit.view
+- reports.view
+- settings.manage
+
+Security rule:
+Frontend menu visibility is not enough. Every route must independently
+validate the API session and required permission on the backend.
+
+========================================================================
+6. PATIENT APP - IMPLEMENTED
+========================================================================
+
+DONE:
+- Clinic home screen with an image banner carousel, search entry, specialties and doctor cards
+- Find a Doctor screen with name/specialty/qualification search, filters and rating/fee/name sorting
+- Searchable All Specialities screen with live doctor counts and specialty-specific doctor lists
+- Specialty images from the catalogue, with icon fallback when no image is configured
+- Doctor profile and public availability
+- Guest appointment booking
+- Secure guest session token
+- Existing appointment status/cancellation behaviour
+- Patient signup and OTP login
+- Patient profile and family member management
+- Allergies and active medication management
+- Medication history and medical history
+- Appointment history for linked patient accounts
+
+Banner behavior:
+- Admin text fields (heading, message and button label) are optional
+- A banner image is required
+- Image-only banners are supported
+- Home carousel fits full-width images with contain behavior and image-based height
+- Banner archive/restore and confirmed permanent deletion are supported
+
+Booking rules:
+- Booking must normally be at least three hours ahead
+- Appointment time uses India Standard Time
+- Past and invalid slots are rejected by both frontend and backend
+- Doctor schedule, breaks, capacity and approved leave are checked
+- Duplicate patient/doctor/time appointments are prevented
+- Appointment slots are protected by database transactions
+
+========================================================================
+7. ADMIN PANEL - IMPLEMENTED / EXTEND
+========================================================================
+
+DONE / EXISTING:
+- Admin login and logout
+- reCAPTCHA v2 admin-login challenge with backend verification
+- Email OTP / two-factor security controls and session administration
+- Clinic staff access controls and password/session operations
+- Doctor creation/edit/archive/restore
+- Doctor photos and banner management
+- Specialty/category management
+- Permanent banner deletion with confirmation, in addition to archive/restore
+- Appointment reports and latest bookings
+- Mark confirmed appointment as visited
+- Password recovery OTP flow
+- Clinic role portal
+- Doctor account creation/status/reset (where permissioned)
+- Leave request review
+- Reception and queue entry
+- Billing entry
+
+Remaining Admin work:
+- Centralized audit dashboard
+- Complete user/role/permission administration UI and coverage
+- Reporting dashboards
+- Clinic settings
+- Backup/export controls
+- System health and integration status
+
+========================================================================
+8. DOCTOR PORTAL - DONE
+========================================================================
+
+Authentication:
+- Secure doctor login using assigned credentials
+- Password hashing
+- Doctor logout
+- Password change/reset
+- Session expiry and revocation
+- Active doctor and active user requirements
+- Cross-role/cross-doctor authorization
+
+Dashboard:
+- Today's appointments
+- Upcoming appointments
+- Completed consultations
+- Waiting/check-in patients
+- Cancelled appointments
+- Next appointment
+- Recent activity
+
+Appointments:
+- View only assigned appointments
+- View patient details and appointment time
+- Mark checked in/visited according to permission
+- View prior appointments
+- Add consultation notes
+
+Schedules:
+- Weekly availability
+- Multiple time slots
+- Slot duration
+- Break times
+- Capacity
+- Activate/deactivate schedules
+- Existing appointment protection
+
+Leave:
+- Doctor leave request
+- Start/end date and reason
+- Pending/approved/rejected status
+- Admin review
+- Approved leave blocks new bookings
+- Existing appointments are retained and reported
+
+Medical records:
+- Patient profile
+- Allergies
+- Medications
+- Medical history
+- Previous consultations/prescriptions
+- Medical report metadata
+- Protected report download by authorized assigned doctors
+
+Consultation:
+- Vitals: blood pressure, pulse, temperature, weight, height and oxygen
+- Server-calculated BMI
+- Diagnosis
+- Symptoms
+- Doctor notes
+- Treatment plan
+- Follow-up date
+- Finalized record amendment protection
+
+Prescription:
+- Medicine name and strength
+- Dosage, frequency and duration
+- Before/after food instructions
+- Additional instructions
+- PDF preview
+- Amendment versions preserved
+- Audit history
+
+========================================================================
+9. RECEPTION AND QUEUE - DONE
+========================================================================
+
+Implemented:
+- Receptionist can search or register an active patient
+- Receptionist can search active doctors
+- Receptionist can create appointments
+- Receptionist can check a patient in
+- Walk-in appointments create a waiting queue entry
+- Per-day queue token allocation
+- Queue display showing token, doctor, time and status
+- Queue status transitions
+- Appointment status synchronization
+- Reception notes and audit logs
+
+Walk-in rule:
+- Walk-ins are restricted to authorized receptionist staff
+- An audit reason of at least five characters is required
+- Walk-ins bypass only the three-hour lead time
+- Schedule, approved leave, past time, duplicate and capacity rules still apply
+
+Queue states:
+- waiting
+- called
+- with_doctor
+- completed
+- cancelled
+- no_show
+
+Terminal states cannot be silently moved backward.
+
+========================================================================
+10. BILLING AND PAYMENTS - PARTIAL
+========================================================================
+
+Existing database tables:
+- invoices
+- invoice_items
+- payments
+- refunds
+- expenses
+
+Implemented:
+- Invoice list/detail
+- Invoice draft creation
+- Invoice item totals
+- Explicit discount and tax amounts
+- Issue invoice
+- Cancel unpaid invoice
+- Manual payment recording
+- Payment provider/reference validation
+- Pending refunds
+- Refund completion/failure/cancellation
+- Invoice status recalculation
+- Expense recording/list
+- Patient-only invoice scoping
+- Billing permission checks
+- Audit logs
+
+Backend APIs:
+- GET /api/v1/invoices
+- GET /api/v1/invoices/:id
+- POST /api/v1/invoices
+- POST /api/v1/invoices/:id/issue
+- POST /api/v1/invoices/:id/cancel
+- POST /api/v1/invoices/:id/payments
+- POST /api/v1/payments/:id/refunds
+- PATCH /api/v1/refunds/:id/status
+- GET/POST /api/v1/expenses
+
+Remaining billing work:
+- Invoice PDF and printable receipt
+- Gateway integration (Razorpay/Stripe/UPI gateway)
+- GST/tax configuration
+- Partial refund UI/automation
+- Payment reconciliation
+- Billing reports and collection dashboard
+- Insurance claims
+- Credit notes
+- Recurring charges
+
+No payment gateway is currently configured.
+Payment entries are manual clinic records, not live paid transactions.
+
+========================================================================
+11. LABORATORY - NOT STARTED
+========================================================================
+
+Required implementation:
+- Lab test catalogue
+- Lab orders linked to appointments/consultations
+- Lab order items and statuses
+- Sample collection
+- Technician assignment
+- External lab/vendor support
+- Result entry
+- Final report upload
+- Report approval
+- Patient/doctor visibility
+- Critical value alerts
+- Report history and amendments
+- Audit trail
+
+Existing database foundation already has lab-related tables.
+Do not duplicate or recreate those tables; inspect and extend only if needed.
+
+========================================================================
+12. INVENTORY AND PHARMACY - NOT STARTED
+========================================================================
+
+Required implementation:
+- Medicine catalogue
+- Batch/lot number
+- Barcode/SKU
+- Stock quantity
+- Expiry date
+- Reorder level
+- Purchase records
+- Stock inward/outward
+- Prescription dispensing
+- Dispensing quantities
+- Stock reservation
+- Sales against prescription
+- Returns
+- Dead-stock/expiry reports
+
+Existing inventory tables may already exist.
+Before implementation, inspect the real MySQL schema and reuse it.
+
+========================================================================
+13. NOTIFICATIONS AND FOLLOW-UP - PARTIAL
+========================================================================
+
+Implemented:
+- Pending follow-up records
+- Existing notifications table usage
+- Follow-up status tracking
+
+Remaining:
+- Email/SMS/WhatsApp reminder workers
+- Appointment reminder scheduling
+- Delivery retries
+- Provider configuration
+- Notification preferences
+- Delivery audit and failure visibility
+
+========================================================================
+14. DATABASE MIGRATION RULES
+========================================================================
+
+Always follow these rules:
+
+1. Inspect SHOW CREATE TABLE / information_schema first.
+2. Never drop existing tables.
+3. Never truncate existing tables.
+4. Never recreate the database.
+5. Never edit an already-applied migration.
+6. Never change existing patient booking logic silently.
+7. Never delete existing appointments when leave/schedule changes.
+8. Use one new numbered migration for each additive schema change.
+9. Migrations must be checksum protected.
+10. Existing rows must get safe defaults or remain nullable.
+
+Migration commands:
+
+- npm run db:status
+- npm run db:migrate
+- npm run db:seed
+- npm run db:setup
+
+Current migrations:
+- 001-clinic-foundation.sql
+- 002-patient-management.sql
+- 003-patient-otp-and-medication-history.sql
+- 004-doctor-portal.sql
+- 005-reception-queue.sql
+- 006-walk-in-audit-reason.sql
+- 007-patient-medical-history-audit.sql
+- 008-appointment-linked-invoice-index.sql
+- 009-security-audit-request-id.sql
+- 010-admin-two-factor-and-session-metadata.sql
+- 011-shared-auth-rate-limits.sql
+- 012-password-history-and-audit-archive.sql
+- 013-admin-email-otp.sql
+- 013-admin-email-two-factor-codes.sql
+- 014-remove-admin-totp-secrets.sql
+
+The local database has 15 applied migration records. Both distinct migration
+files beginning with 013 are recorded as applied.
+
+========================================================================
+15. API DEVELOPMENT RULES
+========================================================================
+
+All protected APIs must:
+- Require a valid API session
+- Validate user is active
+- Validate role
+- Validate permission
+- Enforce object ownership/doctor assignment
+- Use transactions for financial and queue operations
+- Return proper 400/401/403/404/409 status codes
+- Audit sensitive actions
+- Never expose passwords, OTP hashes or private file paths
+
+Sensitive access:
+- Patient data requires patient ownership or explicit grant
+- Doctor data requires assigned doctor profile
+- Queue display must expose no patient personal details
+- Medical files must stay inside backend/private-uploads
+- Public backend/uploads is only for appropriate non-sensitive clinic assets
+
+========================================================================
+16. API ROUTES ALREADY AVAILABLE
+========================================================================
+
+Authentication:
+- POST /api/v1/auth/login
+- GET  /api/v1/auth/me
+- POST /api/v1/auth/logout
+- PATCH /api/v1/auth/password
+- POST /api/v1/auth/patient/otp/request
+- POST /api/v1/auth/patient/otp/verify
+
+Users/Roles:
+- GET/PATCH /api/v1/users
+- GET /api/v1/roles
+- GET /api/v1/permissions
+- GET /api/v1/audit
+
+Patients:
+- GET/POST /api/v1/patients
+- GET/PUT /api/v1/patients/me/profile
+- Family, allergy, medication and medical-history endpoints
+
+Appointments:
+- GET /api/v1/appointments
+- POST /api/v1/appointments
+- PATCH /api/v1/appointments/:id/status
+- POST /api/v1/appointments/:id/check-in
+
+Reception/Queue:
+- GET /api/v1/appointment-doctors
+- GET /api/v1/queue/summary
+- GET /api/v1/queue/display
+- GET /api/v1/queue
+- PATCH /api/v1/queue/:id/status
+
+Doctor Portal:
+- POST /api/v1/doctor/auth/login
+- GET /api/v1/doctor/dashboard
+- GET /api/v1/doctor/appointments
+- GET /api/v1/doctor/patients/:patientId/records
+- GET/PUT /api/v1/doctor/schedules
+- GET/POST /api/v1/doctor/leaves
+- Consultation, prescription and follow-up routes
+
+Billing:
+- GET /api/v1/invoices
+- GET /api/v1/invoices/:id
+- POST /api/v1/invoices
+- POST /api/v1/invoices/:id/issue
+- POST /api/v1/invoices/:id/cancel
+- POST /api/v1/invoices/:id/payments
+- POST /api/v1/payments/:id/refunds
+- PATCH /api/v1/refunds/:id/status
+- GET/POST /api/v1/expenses
+
+========================================================================
+17. FRONTEND SCREENS
+========================================================================
+
+Existing patient/admin:
+- Home with responsive image banners
+- Searchable All Specialities catalogue
+- Doctor list/detail
+- Booking and confirmation
+- Patient profile/signup
+- My appointments
+- Admin login/dashboard
+- Admin security, staff access and doctor-login management
+- Doctor management
+- Specialty/banner management, including banner archive/restore/permanent delete
+- Admin reCAPTCHA v2 and email two-factor flows
+
+Doctor:
+- Doctor login
+- Doctor dashboard
+- Today's appointments
+- Appointment details
+- Patient records
+- Weekly schedule
+- Leave requests
+- Consultation form
+- Prescription editor/history
+- Follow-up management
+
+Reception:
+- Reception/queue workspace
+- Patient search/register
+- Appointment creation/walk-in
+- Check-in
+- Queue status controls
+- Queue display
+
+Billing:
+- Invoice list/detail
+- Invoice draft creation
+- Issue/cancel invoice
+- Payment recording
+- Refund requests/history
+- Expense recording
+
+Future screens:
+- Lab order screen
+- Sample collection screen
+- Report review screen
+- Pharmacy/stock screen
+- Dispensing screen
+- Admin audit/reporting screen
+- Super Admin settings screen
+
+========================================================================
+18. TESTING REQUIREMENTS
+========================================================================
+
+Run:
+
+- npm --prefix backend test
+- npm --prefix backend run check
+- npx expo lint
+- npx tsc --noEmit
+- npm run db:status
+- npm run db:migrate
+
+Backend test areas:
+- Doctor login and inactive doctor denial
+- Role authorization
+- Doctor A cannot access Doctor B's patients
+- Schedule conflict protection
+- Approved leave blocking
+- Existing appointment protection
+- Consultation creation/finalization
+- Prescription amendment history
+- Invoice calculation
+- Refund status and balances
+- Patient invoice ownership
+- Queue transitions
+- Walk-in reason validation
+- Session expiry/revocation
+- Provider duplicate payment reference prevention
+
+Do not claim tests pass unless they were executed in the current workspace.
+
+========================================================================
+19. VERIFICATION SUMMARY - COMPLETED SO FAR
+========================================================================
+
+Backend:
+- 57 tests total: 51 passed, 6 skipped, 0 failed on 2026-12-13
+- Database status command completed successfully
+- Backend syntax check is available via `npm --prefix backend run check`
+
+Frontend:
+- Expo lint and TypeScript check passed after latest UI updates
+
+Database:
+- 65 live base tables present
+- 15 applied migrations, through 014-remove-admin-totp-secrets.sql
+- The two distinct 013 migration files are both applied
+
+Live API:
+- Use `GET /api/health` to verify the backend is running
+- Protected endpoints require valid sessions and permissions
+
+========================================================================
+20. SECURITY AND PRIVACY
+========================================================================
+
+Required controls:
+- bcrypt/password hashing
+- OTP expiry and attempt limits
+- OTP request throttling
+- Expiring and revocable API sessions
+- reCAPTCHA verification and rate limits on authentication paths
+- Least-privilege RBAC
+- No plaintext passwords
+- No secrets in frontend code
+- No credentials in Git
+- No public medical records
+- Private report paths outside public uploads
+- Secure provider references
+- Audit all financial, account and clinical changes
+- HTTPS before public deployment
+- Configure `EXPO_PUBLIC_RECAPTCHA_SITE_KEY` only in the root environment and
+  `RECAPTCHA_SECRET_KEY` only in `backend/.env`; never document their values
+- Rotate credentials previously exposed in chat or source-control history
+
+Before production:
+- Configure SMTP/SMS/provider credentials
+- Configure backup rotation
+- Configure TLS/HTTPS
+- Configure environment-specific secrets
+- Review CORS and rate limits
+- Review audit retention
+- Add encrypted/offline backup checks
+- Set database least-privilege application user
+
+========================================================================
+21. LOCAL STARTUP
+========================================================================
+
+1. Copy environment examples and fill local values:
+   - backend/.env.example to backend/.env
+   - .env.example to .env
+   - Configure `EXPO_PUBLIC_RECAPTCHA_SITE_KEY` in the root environment and
+     `RECAPTCHA_SECRET_KEY` / `RECAPTCHA_ALLOWED_HOSTNAMES` in backend/.env
+
+2. Install dependencies:
+   - npm install
+   - npm install --prefix backend
+
+3. Prepare database:
+   - npm run db:setup
+   - npm run db:status
+
+4. Create an Admin:
+   - npm run admin:create
+
+5. Start backend:
+   - npm --prefix backend run start
+
+6. Start Expo app:
+   - npx expo start
+
+Never print or commit:
+- Database passwords
+- SMTP credentials
+- OTP provider credentials
+- API secrets
+- Session tokens
+
+========================================================================
+22. KNOWN LIMITATIONS
+========================================================================
+
+- Native PDF preview/share is not implemented
+- Payment gateway is not configured
+- GST/tax rules are not configured
+- Invoice PDF/print is not implemented
+- Automatic follow-up reminder delivery is not implemented
+- Medical report upload UI is not implemented
+- Laboratory workflow remains pending
+- Inventory/pharmacy workflow remains pending
+- Central audit/reporting UI remains pending
+- Public deployment/production infrastructure is pending
+- Production backup/restore procedures are not yet verified
+
+========================================================================
+23. RECOMMENDED NEXT IMPLEMENTATION ORDER
+========================================================================
+
+1. Complete and validate Billing/Payments:
+   - Add focused billing tests
+   - Add authenticated billing smoke tests
+   - Add invoice PDF/receipt
+   - Add reconciliation/report UI
+
+2. Phase 6 Laboratory:
+   - Inspect existing lab tables
+   - Add lab orders/results/report API
+   - Build doctor/reception/lab screens
+   - Add authorization tests
+
+3. Phase 7 Inventory/Pharmacy:
+   - Inspect inventory/pharmacy tables
+   - Add stock, batch and expiry rules
+   - Build dispensing workflows
+   - Prevent negative/expired stock
+
+4. Phase 8 Admin/Super Admin:
+   - Complete users/roles/permissions UI
+   - Complete reporting and audit UI
+   - Complete clinic settings
+   - Complete backup/export controls
+
+5. Phase 9 Security/Deployment:
+   - External integrations
+   - Notification workers
+   - HTTPS and environment configuration
+   - EAS builds/deployment
+   - Monitoring and backup/restore
+   - Final end-to-end verification
+
+========================================================================
+24. HOW A NEW DEVELOPER SHOULD START
+========================================================================
+
+First read these files:
+1. APP_COMPLETE_INFORMATION.txt
+2. PROJECT_FEATURES.txt
+3. backend/README.md
+4. backend/migrations/001-clinic-foundation.sql
+5. backend/routes/v1.js
+6. backend/doctor-portal-routes.js
+7. src/services/api.ts
+8. src/app/_layout.tsx
+
+Before changing code:
+1. Identify the phase and table involved.
+2. Inspect existing MySQL schema.
+3. Inspect existing API and UI patterns.
+4. Check related permissions.
+5. Add migration if schema is required.
+6. Implement backend rules first.
+7. Add frontend API/helper functions.
+8. Add frontend screen/workflow.
+9. Add focused tests.
+10. Run migration status and all validation commands.
+11. Document remaining limitations clearly.
+
+========================================================================
+END OF PROJECT ROADMAP
+========================================================================
